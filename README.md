@@ -54,7 +54,8 @@ in the same browser.
 2. The grid gets **BL Finish**, **Finish Variance** (baseline minus current in working
    time, like P6: `-5d` means 5 working days later) and **Change** columns; more are
    under **Baseline** in the Columns dialog. The Gantt draws a thin yellow baseline bar
-   under each bar.
+   under each bar. While filtered, a WBS band's baseline dates cover only the activities
+   that show, like its current dates.
 3. The **Changes** tab lists every change: added and deleted activities, finish later
    or earlier, start moved, original duration, predecessors added or removed or with a
    new lag, constraints, progress, renames, calendar and WBS moves. Pick a category,

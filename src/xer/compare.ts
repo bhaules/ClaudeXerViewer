@@ -4,7 +4,7 @@
 // internal ids, which change between exports.
 import { workMinutesByDay } from "./calendar";
 import { constraintName, formatDate, formatDuration, type DurationUnit } from "./format";
-import type { Activity, Calendar, Relationship, Schedule, Status, Wbs } from "./model";
+import { applyRollups, type Activity, type Calendar, type Relationship, type Schedule, type Status, type Wbs } from "./model";
 
 export type ChangeKind =
   | "added"
@@ -189,6 +189,22 @@ export function compareSchedules(current: Schedule, baseline: Schedule, name: st
   }
 
   return { name, baseline, changes, deleted, wbs, counts };
+}
+
+/**
+ * Re-totals the baseline's WBS dates from the baseline copies of the activities `include`
+ * shows, so a filtered band's baseline bar, BL dates and variances cover the same
+ * activities as its current bar. With no filter, every baseline activity counts
+ * (deleted ones too), as in the baseline file itself.
+ */
+export function rollUpBaseline(cmp: Comparison, include?: ((a: Activity) => boolean) | null): void {
+  if (!include) {
+    applyRollups(cmp.baseline.roots);
+    return;
+  }
+  const keep = new Set<Activity>();
+  for (const [a, ch] of cmp.changes) if (ch.base && include(a)) keep.add(ch.base);
+  applyRollups(cmp.baseline.roots, (b) => keep.has(b));
 }
 
 /** True when the activity changed in any way other than being progressed. */

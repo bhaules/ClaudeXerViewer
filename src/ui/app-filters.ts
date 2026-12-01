@@ -5,6 +5,7 @@ import { describeTrace, traceLogic, type TraceSpec } from "../xer/trace";
 import { itemKey } from "../xer/comments";
 import { compileFilter, emptyFilter, type FilterState } from "../xer/filter";
 import { applyRollups, type Activity } from "../xer/model";
+import { rollUpBaseline } from "../xer/compare";
 import { compareValues, revealActivity } from "../xer/rows";
 import { openColumnFilter } from "./column-filter";
 import { checkSchedule, type CheckResult } from "../xer/health";
@@ -47,6 +48,7 @@ export function setViewFilter(app: App): void {
   const extras = app.extras;
   app.view.filter = test && extras.size ? (a) => test(a) || extras.has(a) : test;
   if (app.schedule) applyRollups(app.shown().roots, app.view.filter ?? undefined);
+  if (app.cmp) rollUpBaseline(app.cmp, app.view.filter);
 }
 
 /**

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bandRows, rowsToTable } from "../src/xer/clipboard";
 import { COLUMN_BY_KEY, scheduleColumns } from "../src/xer/columns";
-import { changeSummary, compareSchedules, describeChange, workHoursBetween } from "../src/xer/compare";
+import { changeSummary, compareSchedules, describeChange, rollUpBaseline, workHoursBetween } from "../src/xer/compare";
 import { compileFilter, emptyFilter } from "../src/xer/filter";
 import { buildSchedule } from "../src/xer/model";
 import { decodeXer, parseXer, type Row } from "../src/xer/parse";
@@ -82,6 +82,21 @@ describe("baseline comparison", () => {
   it("matches WBS bands by their code path", () => {
     const root = current.roots[0];
     expect(cmp.wbs.get(root)?.code).toBe(root.code);
+  });
+
+  it("re-totals baseline WBS dates from the filtered activities", () => {
+    const root = current.roots[0];
+    const bRoot = cmp.wbs.get(root)!;
+    const one = act("C1000");
+    const base = change("C1000").base!;
+    const all = [bRoot.start, bRoot.finish, bRoot.activityCount];
+    expect(all[2]).toBeGreaterThan(1);
+    rollUpBaseline(cmp, (a) => a === one);
+    expect(bRoot.start).toBe(base.start);
+    expect(bRoot.finish).toBe(base.finish);
+    expect(bRoot.activityCount).toBe(1);
+    rollUpBaseline(cmp, null);
+    expect([bRoot.start, bRoot.finish, bRoot.activityCount]).toEqual(all);
   });
 
   it("counts working hours in both directions", () => {

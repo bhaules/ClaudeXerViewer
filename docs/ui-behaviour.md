@@ -70,6 +70,9 @@ under the mouse on mousedown, or double-click stops working.
 - Baseline (File > Compare with Baseline): variance = baseline minus current in working
   hours on the activity's calendar (P6 sign: negative = later). Baseline bars are thin
   yellow bars under the current bars, which move up 3 px while a baseline is loaded.
+  WBS bands' baseline dates (bar, BL Start/Finish, variances) are re-totalled with the
+  filter (`rollUpBaseline`): only the baseline copies of the activities that show, so
+  they match the band's current rollup; unfiltered, every baseline activity counts.
   "Any change" excludes progress-only changes. Opening another .xer keeps the baseline.
 
 ## Bottom panel

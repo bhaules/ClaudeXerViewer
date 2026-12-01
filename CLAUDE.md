@@ -23,6 +23,12 @@ WBS colours; don't copy its bugs, e.g. it shows planned dates, not current).
   `CHANGELOG.md` (Changed / Added / Fixed; Help > What's New shows it, so each bullet
   needs a bold lead and a first sentence that stands alone); the release tag is `v<version>`, its notes
   follow that section, and the asset keeps the versioned file name.
+- `npm run release -- -m "<commit message>"`: when the user says "Release vX", after bumping
+  `package.json` and adding the dated CHANGELOG section. It checks version/changelog/tag,
+  refuses files outside the project's source and docs (never commits .xer), runs tests and
+  build, commits, pushes, creates the GitHub release with the changelog notes and the asset,
+  and prints one summary line. `--dry-run` does the checks, tests and build only. Without
+  `-m` it releases what is already committed.
 - `npm test`: Vitest (parser/model). `tests/real-files.test.ts` also parses any
   `*.xer` in the project root and is skipped when there are none.
 - `npm run typecheck`

@@ -97,7 +97,7 @@ const SECTIONS: Section[] = [
     html: `
       <ul>
         <li><b>File &gt; Compare with Baseline...</b> and pick an earlier .xer, e.g. last month's. Activities are matched by ID.</li>
-        <li>You get baseline columns (BL Finish, Finish Variance, Change) and yellow baseline bars. Variance is like P6: <b>-5d</b> = 5 days later.</li>
+        <li>You get baseline columns (BL Finish, Finish Variance, Change) and yellow baseline bars. Variance is like P6: <b>-5d</b> = 5 days later. While filtered, WBS bands' baseline dates cover only the activities that show.</li>
         <li>The <b>Changes</b> tab lists every added, deleted, moved or re-linked activity. Click one to go to it.</li>
         <li><b>Filter &gt; Changes vs Baseline</b> shows one kind of change.</li>
       </ul>`,

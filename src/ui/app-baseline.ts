@@ -1,6 +1,6 @@
 // File > Compare with Baseline.
 import { extractEmbeddedXer } from "../embed";
-import { compareSchedules } from "../xer/compare";
+import { compareSchedules, rollUpBaseline } from "../xer/compare";
 import { esc, modal } from "./dom";
 import type { App } from "./app";
 import { applyFilter } from "./app-filters";
@@ -8,6 +8,7 @@ import { applyFilter } from "./app-filters";
 /** Compares the open schedule with the loaded baseline (if any). */
 export function recompare(app: App): void {
   const cmp = app.schedule && app.baseline && app.baselineFile ? compareSchedules(app.schedule, app.baseline, app.baselineFile.name) : null;
+  if (cmp) rollUpBaseline(cmp, app.view.filter);
   app.view.ctx = { ...app.view.ctx, cmp };
 }
 

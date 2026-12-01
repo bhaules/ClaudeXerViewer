@@ -3,6 +3,14 @@
 All notable changes to XER Viewer. Each version is a GitHub release with the viewer
 attached as `xer-viewer-v<version>.html` (`xer-viewer.html` before 0.6.0).
 
+## 0.10.1 (2026-12-01)
+
+### Fixed
+- **Filtered WBS baselines match the filter.** While a filter is on, a WBS band's yellow
+  baseline bar, BL Start, BL Finish and variances now cover only the activities that
+  show, like its current dates. Before, they covered the whole baseline, so filtered
+  bands showed long baseline bars and large, meaningless variances.
+
 ## 0.10.0 (2026-11-27)
 
 ### Added
