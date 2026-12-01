@@ -17,7 +17,12 @@ under the mouse on mousedown, or double-click stops working.
 
 ## Layout and look
 - Menu bar; activity grid left, Gantt right (shared vertical scroll);
-  Predecessors | Successors panels below; status bar.
+  Predecessors | Successors panels below (default height clamp(170px, 24%, 260px)); status bar.
+- On open, `fitIdColumn` widens Activity ID (never narrows, max 420 px) to the longest ID at
+  its WBS depth, measured on a canvas. It lives in `App.fitWidths`, not prefs; dragging the
+  column drops it. Status message and filter note both shrink with an ellipsis; each has
+  its full text as a tooltip.
+- With bar labels on, the Gantt gets `LABEL_ROOM` px after its last date so labels fit.
 - WBS band rows: bold, colour by level (P6/Python palette in `src/ui/theme.ts`),
   white text on the dark levels, rolled-up start/finish and min total float.
   Band Original / Remaining Duration come from the band's summarised dates, never from
@@ -106,6 +111,9 @@ under the mouse on mousedown, or double-click stops working.
   Columns...). The Filter menu (`src/ui/filter-menu.ts`; the toolbar funnel opens it via
   `MenuBar.openAt`) has the quick filters (status, critical, milestones, with comments,
   Active Between... dialog, Look Ahead from the data date), Filter Row and Clear Filters.
+  Toolbar: Compare with Baseline (pressed while one is loaded), Group By (pops up the View >
+  Group By list), Trace Logic (`toggleTrace`: all logic both ways from the selected
+  activity, or clears the trace; also Ctrl+D, which replaces the browser's bookmark key).
 - Right-click popups (`popupMenu`) support submenus, like the menu bar. Grid and Gantt share
   `rowMenu` (index -1 = empty area); `ganttOptions` is shared with the View menu.
 

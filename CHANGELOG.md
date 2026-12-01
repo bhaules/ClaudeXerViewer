@@ -3,6 +3,31 @@
 All notable changes to XER Viewer. Each version is a GitHub release with the viewer
 attached as `xer-viewer-v<version>.html` (`xer-viewer.html` before 0.6.0).
 
+## 0.11.0 (2026-12-01)
+
+### Added
+- **More toolbar buttons.** The toolbar now has Compare with Baseline, Group By, Columns
+  and Trace Logic. Compare, Group By and Trace show pressed while they are in use.
+- **Trace logic both ways with Ctrl+D.** Ctrl+D (or the toolbar's Trace Logic button)
+  shows every predecessor and successor of the selected activity; press it again to
+  clear. **Filter > Trace Logic** has the same choice as **All Logic (Both Ways)**.
+
+### Changed
+- **Activity ID fits long IDs.** On opening a file, the Activity ID column widens if
+  needed so the longest ID shows in full at its WBS depth. Dragging the column still
+  sets your own width.
+- **Smaller bottom panel.** The Activity Details panel starts shorter, leaving more rows
+  for the grid and Gantt. Drag its edge to resize it as before.
+- **Room for bar labels.** With **View > Bar Labels** on, the Gantt gets extra room after
+  the last date so the last bars' labels aren't cut off.
+- **Status bar fits both messages.** The status message and the yellow filter note share
+  the line instead of one hiding the other; hover either to read it in full.
+- **New Compare with Baseline icon** that no longer looks like the Gantt Chart button.
+
+### Fixed
+- **Clearing a trace clears its message.** The status bar no longer keeps saying
+  "Tracing ..." after the trace is cleared.
+
 ## 0.10.1 (2026-12-01)
 
 ### Fixed

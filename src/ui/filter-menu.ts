@@ -51,6 +51,7 @@ export const TRACE_OPTIONS: [string, TraceDirection, boolean][] = [
   ["Driving Path (Both Ways)", "both", true],
   ["All Predecessors", "pred", false],
   ["All Successors", "succ", false],
+  ["All Logic (Both Ways)", "both", false],
 ];
 
 /** The Trace Logic submenu for `root` (the selected activity, else the one being traced). */
@@ -60,6 +61,7 @@ export function traceMenuItems(root: Activity | null, current: TraceSpec | null,
     if (i === 3) items.push("-");
     items.push({
       label: root ? `${label} of ${root.code}` : label,
+      key: dir === "both" && !drivingOnly ? "Ctrl+D" : undefined,
       enabled: () => root !== null,
       checked: () => !!current && current.root === root && current.dir === dir && current.drivingOnly === drivingOnly,
       action: () => root && set({ root, dir, drivingOnly }),

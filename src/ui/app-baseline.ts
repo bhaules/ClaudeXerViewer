@@ -10,6 +10,7 @@ export function recompare(app: App): void {
   const cmp = app.schedule && app.baseline && app.baselineFile ? compareSchedules(app.schedule, app.baseline, app.baselineFile.name) : null;
   if (cmp) rollUpBaseline(cmp, app.view.filter);
   app.view.ctx = { ...app.view.ctx, cmp };
+  app.toolbar.refresh(); // the Compare with Baseline button shows pressed while one is loaded
 }
 
 /** File > Compare with Baseline: an earlier .xer, or a saved viewer .html with one inside. */

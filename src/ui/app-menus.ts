@@ -11,7 +11,7 @@ import { type ToolItem } from "./toolbar";
 import type { App } from "./app";
 import { type BottomTab, BAR_LABELS, type RelLines, isActivity, rowKey } from "./app-shared";
 import { ensureReviewer, addComment, showCommentsTab } from "./app-comments";
-import { applyFilter, clearFilters, toggleFilters, openFunnel, setTrace } from "./app-filters";
+import { applyFilter, clearFilters, toggleFilters, openFunnel, setTrace, toggleTrace, traceTarget } from "./app-filters";
 import { saveEmbedded, exportExcel, copySelected, copyRows } from "./app-export";
 import { removeBaseline } from "./app-baseline";
 
@@ -110,19 +110,7 @@ export function viewMenu(app: App): MenuItem[] {
     },
   );
   if (FEATURES.groupBy) {
-    items.push({
-      label: "Group By",
-      enabled: loaded,
-      items: () => [
-        { label: "WBS", checked: () => !app.grouping, action: () => app.setGroupBy("") },
-        ...(app.schedule?.codeTypes.length ? ["-" as const] : []),
-        ...(app.schedule?.codeTypes ?? []).map((t) => ({
-          label: t.label,
-          checked: () => app.grouping?.type === t,
-          action: () => app.setGroupBy(t.label),
-        })),
-      ],
-    });
+    items.push({ label: "Group By", enabled: loaded, items: () => groupByItems(app) });
   }
   if (FEATURES.calendars) items.push({ label: "Calendars...", enabled: loaded, action: () => app.openCalendars() });
   items.push(
@@ -222,7 +210,7 @@ export function ganttOptions(app: App): MenuItem[] {
         action: () => {
           set(v);
           app.savePrefs();
-          app.gantt.draw();
+          app.gantt.update(); // not just draw: Bar Labels changes the chart's width
         },
       })),
   });
@@ -242,6 +230,19 @@ export function ganttOptions(app: App): MenuItem[] {
   return items;
 }
 
+/** View > Group By: WBS, or one of the schedule's activity code types. */
+function groupByItems(app: App): MenuItem[] {
+  return [
+    { label: "WBS", checked: () => !app.grouping, action: () => app.setGroupBy("") },
+    ...(app.schedule?.codeTypes.length ? ["-" as const] : []),
+    ...(app.schedule?.codeTypes ?? []).map((t) => ({
+      label: t.label,
+      checked: () => app.grouping?.type === t,
+      action: () => app.setGroupBy(t.label),
+    })),
+  ];
+}
+
 /** The toolbar's buttons: the commands people reach for most, in menu order. */
 export function toolItems(app: App): ToolItem[] {
   const loaded = () => app.schedule !== null;
@@ -253,11 +254,35 @@ export function toolItems(app: App): ToolItem[] {
   if (FEATURES.excelExport) {
     items.push({ icon: "excel", title: "Export All Rows to Excel (Ctrl+E)", enabled: loaded, action: () => void exportExcel(app, true) });
   }
+  if (FEATURES.baselineCompare) {
+    items.push({
+      icon: "baseline",
+      title: "Compare with Baseline...",
+      enabled: loaded,
+      pressed: () => app.cmp !== null,
+      action: () => app.baselineInput.click(),
+    });
+  }
   items.push(
     "-",
     { icon: "expand", title: "Expand All", enabled: loaded, action: () => app.setExpanded(expandedAll(s())) },
     { icon: "collapse", title: "Collapse All", enabled: loaded, action: () => app.setExpanded(new Set()) },
   );
+  if (FEATURES.groupBy) {
+    items.push({
+      icon: "groupBy",
+      title: "Group By",
+      enabled: loaded,
+      pressed: () => app.grouping !== null,
+      action: (b) => {
+        const r = b.getBoundingClientRect();
+        popupMenu(groupByItems(app), r.left, r.bottom);
+      },
+    });
+  }
+  if (FEATURES.columnChooser) {
+    items.push({ icon: "columns", title: "Columns...", enabled: loaded, action: () => app.openColumnsDialog() });
+  }
   if (FEATURES.search) items.push("-", { icon: "find", title: "Find (Ctrl+F)", enabled: loaded, action: () => app.search.open() });
   if (FEATURES.filters) {
     items.push(
@@ -273,6 +298,15 @@ export function toolItems(app: App): ToolItem[] {
       },
       { icon: "clearFilter", title: "Clear Filters", enabled: () => app.view.filter !== null, action: () => clearFilters(app) },
     );
+  }
+  if (FEATURES.traceLogic) {
+    items.push({
+      icon: "trace",
+      title: "Trace Logic Both Ways (Ctrl+D): all predecessors and successors of the selected activity. Click again to clear.",
+      enabled: () => loaded() && (traceTarget(app) !== null || app.filterState.trace !== null),
+      pressed: () => app.filterState.trace !== null,
+      action: () => toggleTrace(app),
+    });
   }
   if (FEATURES.gantt) {
     items.push(

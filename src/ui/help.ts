@@ -24,7 +24,7 @@ const SECTIONS: Section[] = [
       <ul>
         <li><b>Open a schedule:</b> <b>File &gt; Open</b> (Ctrl+O), or drag a .xer onto the window.</li>
         <li><b>Right-click</b> a row, the Gantt or a column header for the commands you'll use most.</li>
-        <li>Hover a toolbar button to see what it does.</li>
+        <li>Hover a toolbar button to see what it does. Besides the menus' everyday commands it has Compare with Baseline, Group By, Columns and Trace Logic.</li>
         <li>Your columns and settings are remembered in this browser.</li>
         <li>Refreshing the page closes an opened .xer, so the browser asks first.</li>
       </ul>`,
@@ -55,7 +55,7 @@ const SECTIONS: Section[] = [
         <li>The <b>funnel</b> on a column header filters it like Excel: tick values or type a condition.</li>
         <li><b>Filter &gt; Filter Row</b> (Ctrl+Shift+F) puts a box under each header. Type text, or e.g. <code>&gt;0</code> or <code>&lt;01-Jul-26</code>.</li>
         <li>While anything is filtered, a yellow note in the status bar says so. <b>Clear Filters</b> resets everything.</li>
-        <li><b>Trace Logic</b> (Filter menu, or right-click an activity) shows only what drives an activity, or what it drives.</li>
+        <li><b>Trace Logic</b> (Filter menu, or right-click an activity) shows only what drives an activity, or what it drives. <b>Ctrl+D</b> or the toolbar's Trace Logic button shows everything linked to the selected activity both ways; press it again to clear.</li>
       </ul>`,
   },
   {
@@ -75,7 +75,7 @@ const SECTIONS: Section[] = [
         <li><b>Zoom:</b> Ctrl + mouse wheel, or <b>View &gt; Zoom</b>. Double-click a row to zoom to its bar.</li>
         <li>Drag left or right on the chart to make the weeks (or months) narrower or wider.</li>
         <li><b>View &gt; Relationship Lines</b>: Driving Only, All or None.</li>
-        <li><b>View &gt; Bar Labels</b> writes names or dates next to the bars.</li>
+        <li><b>View &gt; Bar Labels</b> writes names or dates next to the bars. The chart gets extra room on the right so the last labels fit.</li>
       </ul>`,
   },
   {
@@ -189,6 +189,7 @@ export function showShortcuts(): void {
     ["F3 / Shift+F3", "Find next / previous"],
     ["Ctrl+Shift+F", "Filter row on / off"],
     ["Ctrl+M", "Add a comment"],
+    ["Ctrl+D", "Trace logic both ways / clear trace"],
     ["→ / ←", "Expand / collapse a WBS"],
     ["Esc", "Close a dialog, menu or Find"],
   ];

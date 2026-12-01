@@ -6,7 +6,7 @@ import type { GridRow, SortSpec } from "../xer/rows";
 import { el, esc } from "./dom";
 import { ROW_HEIGHT, wbsColors } from "./theme";
 
-const INDENT = 14;
+export const INDENT = 14;
 const OVERSCAN = 8;
 const MIN_COL_WIDTH = 30;
 const FUNNEL = `<svg viewBox="0 0 10 10" width="10" height="10"><path d="M0 .5h10L6.2 5.2V10L3.8 8.6V5.2z" fill="currentColor"/></svg>`;

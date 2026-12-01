@@ -5,6 +5,7 @@ import { describeTrace, traceLogic, type TraceSpec } from "../xer/trace";
 import { itemKey } from "../xer/comments";
 import { compileFilter, emptyFilter, type FilterState } from "../xer/filter";
 import { applyRollups, type Activity } from "../xer/model";
+import { isActivity } from "./app-shared";
 import { rollUpBaseline } from "../xer/compare";
 import { compareValues, revealActivity } from "../xer/rows";
 import { openColumnFilter } from "./column-filter";
@@ -63,7 +64,7 @@ export function filterStatus(app: App, shown: number | null, notes: string[] = [
     shown === null
       ? ""
       : `Filter on${notes.length ? ` (${notes.join("; ")})` : ""}: showing ${shown.toLocaleString()} of ${total.toLocaleString()} activities`;
-  app.statusFilter.title = "Filter > Clear Filters to remove";
+  app.statusFilter.title = `${app.statusFilter.textContent}. Filter > Clear Filters to remove.`;
 }
 
 export function clearFilters(app: App): void {
@@ -158,17 +159,36 @@ export function filterChanges(app: App, kind: ChangeKind | "any"): void {
   applyFilter(app);
 }
 
+/** The toolbar's Trace Logic button and Ctrl+D: an activity that isn't being traced, else none. */
+export function traceTarget(app: App): Activity | null {
+  const a = app.selected && isActivity(app.selected) ? app.selected : null;
+  return a && a !== app.filterState.trace?.root ? a : null;
+}
+
+/**
+ * Toolbar Trace Logic and Ctrl+D: all predecessors and successors of the selected activity,
+ * or clears the trace when it is the one already traced (or no activity is selected).
+ */
+export function toggleTrace(app: App): void {
+  const a = traceTarget(app);
+  if (a) setTrace(app, { root: a, dir: "both", drivingOnly: false });
+  else if (app.filterState.trace) setTrace(app, null);
+}
+
 /** Filter > Trace Logic: shows only the traced chain, expanding the WBS it runs through. */
 export function setTrace(app: App, t: TraceSpec | null): void {
   app.filterState.trace = t;
   if (t) for (const a of traceLogic(t)) revealActivity(app.view.expanded, a, app.grouping?.bandOf);
   applyFilter(app);
-  if (!t) return;
+  if (!t) {
+    if (app.status.textContent?.startsWith("Tracing ")) app.setStatus("Trace cleared.");
+    return;
+  }
   const i = app.rowIndex.get(t.root);
   if (i !== undefined) {
     app.grid.scrollToIndex(i, true);
     app.select(i);
   }
   const n = traceLogic(t).size - 1;
-  app.setStatus(`Tracing ${describeTrace(t)}: ${n.toLocaleString()} activit${n === 1 ? "y" : "ies"}. Filter > Trace Logic > Clear Trace to go back.`);
+  app.setStatus(`Tracing ${describeTrace(t)}: ${n.toLocaleString()} activit${n === 1 ? "y" : "ies"}. Ctrl+D or Clear Filters to go back.`);
 }

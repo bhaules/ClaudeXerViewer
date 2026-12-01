@@ -9,6 +9,8 @@ const DAY = 86_400_000;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MIN_PPD = 0.15;
 const MAX_PPD = 80;
+/** Pixels after the last date while bar labels are on, so the last bars' labels fit. */
+const LABEL_ROOM = 260;
 
 export interface GanttHost {
   rows(): GridRow[];
@@ -29,6 +31,8 @@ export interface GanttHost {
   showBaseline(): boolean;
   /** Text drawn to the right of an activity's bar (View > Bar Labels), or "". */
   barLabel(a: Activity): string;
+  /** Bar labels are on: the chart gets room after its last date so they aren't cut off. */
+  labelsShown(): boolean;
   /** After every redraw (scroll, zoom, resize). */
   onDraw?(): void;
 }
@@ -219,7 +223,8 @@ export class Gantt {
 
   /** Call after rows change. */
   update(): void {
-    this.spacer.style.width = `${Math.ceil(((this.end - this.start) / DAY) * this.ppd)}px`;
+    const labelRoom = this.host.labelsShown() ? LABEL_ROOM : 0;
+    this.spacer.style.width = `${Math.ceil(((this.end - this.start) / DAY) * this.ppd) + labelRoom}px`;
     this.spacer.style.height = `${this.host.rows().length * ROW_HEIGHT}px`;
     this.draw();
   }

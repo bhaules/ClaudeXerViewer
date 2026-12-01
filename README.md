@@ -68,7 +68,8 @@ in the same browser.
 ## Using it
 
 - **Toolbar**: the everyday commands as buttons under the menus (Open, Save, Export
-  to Excel, Expand/Collapse All, Find, the Filter menu, Gantt and zoom, Add Comment, Help).
+  to Excel, Compare with Baseline, Expand/Collapse All, Group By, Columns, Find, the Filter menu,
+  Trace Logic, Gantt and zoom, Add Comment, Help).
   Hover one for its shortcut. **View > Toolbar** hides it.
 - **Right-click** the grid or Gantt for comments, copy, Trace Logic, Expand / Collapse
   All, Columns, Relationship Lines, Bar Labels, Timescale and zoom.
@@ -133,8 +134,10 @@ in the same browser.
   pass / fail. Click a check to show the activities it flags; export to Excel.
 - **Trace Logic** (**Filter > Trace Logic**, or right-click an activity): show only
   the activity's driving predecessors (its driving path), driving successors, both,
-  or all predecessors / successors. The WBS bands they sit in are opened. **Clear
-  Trace** or **Clear Filters** goes back.
+  or all predecessors / successors, or all logic both ways. The WBS bands they sit in are
+  opened. **Ctrl+D** (or the toolbar's Trace Logic button) traces all logic both ways from
+  the selected activity and, pressed again, clears it. **Clear Trace** or **Clear Filters**
+  goes back.
 - **Copy** (**Edit > Copy**, Ctrl+C): the selected activity, or a WBS band with every
   row shown under it, as a table with the grid's columns, for pasting into an email,
   Teams, Word or Excel (WBS colours kept). **Edit > Copy All Rows as Shown** copies the
@@ -156,7 +159,8 @@ in the same browser.
   summarised start and finish (remaining: from the data date) on the calendar most of
   their activities use, in the same unit.
 
-Column choices, widths and units are remembered per browser.
+Column choices, widths and units are remembered per browser. On opening a file, Activity ID
+widens if needed so the longest ID shows in full (dragging the column takes over).
 
 ## Development
 

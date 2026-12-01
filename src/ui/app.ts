@@ -14,6 +14,7 @@ import { groupByCode, shownSchedule, type Grouping } from "../xer/group";
 import { XerParseError } from "../xer/parse";
 import {
   activitiesInDisplayOrder,
+  allWbs,
   buildRows,
   expandedAll,
   expandedToLevel,
@@ -24,7 +25,7 @@ import {
 import { el, esc, modal, splitter } from "./dom";
 import { openColumnsDialog } from "./columns-dialog";
 import { Gantt } from "./gantt";
-import { Grid } from "./grid";
+import { Grid, INDENT as GRID_INDENT } from "./grid";
 import { CommentsPanel } from "./comments";
 import { MenuBar } from "./menu";
 import { RelationsPanel } from "./relations";
@@ -66,6 +67,7 @@ import {
   applyFilter,
   setViewFilter,
   toggleFilters,
+  toggleTrace,
   openFunnel,
   healthResults,
   pickCheck,
@@ -114,6 +116,8 @@ export class App {
   search: Search;
   menu: MenuBar;
   toolbar!: Toolbar;
+  /** Widths fitted to the open file (not saved); dragging that column drops its entry. */
+  fitWidths: Record<string, number> = {};
   workspace: HTMLElement;
   welcome: HTMLElement;
   status = el("div", "left");
@@ -165,8 +169,9 @@ export class App {
     this.grid = new Grid({
       rows: () => this.rows,
       columns: () => this.columns(),
-      width: (k) => this.prefs.widths[k] ?? this.view.columns.get(k)?.width ?? 100,
+      width: (k) => this.fitWidths[k] ?? this.prefs.widths[k] ?? this.view.columns.get(k)?.width ?? 100,
       setWidth: (k, w) => {
+        delete this.fitWidths[k];
         this.prefs.widths[k] = w;
         this.savePrefsSoon();
       },
@@ -229,6 +234,7 @@ export class App {
       },
       showBaseline: () => this.cmp !== null,
       barLabel: (a) => this.barLabel(a),
+      labelsShown: () => this.prefs.barLabels !== "none",
       onDraw: () => {
         if (this.resourceTabShown()) this.resources.draw();
       },
@@ -526,6 +532,7 @@ export class App {
       this.spreadsheet.reset();
       this.healthCache = null;
       this.view.columns = new Map(scheduleColumns(schedule).map((c) => [c.key, c]));
+      this.fitIdColumn(schedule);
       this.grouping = this.makeGrouping(schedule);
       this.view.expanded = expandedToLevel(shownSchedule(schedule, this.grouping), FEATURES.defaultExpandLevel);
       // A loaded baseline stays: compare the newly opened file with it.
@@ -800,6 +807,32 @@ export class App {
   }
 
   /** View > Group By: "" for WBS, or an activity code type's name. Opens every band. */
+  /**
+   * Widens Activity ID (never narrows it) so the longest ID shows in full at its WBS depth,
+   * up to 420 px. Not saved; dragging the column takes over.
+   */
+  fitIdColumn(s: Schedule): void {
+    delete this.fitWidths.code;
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return;
+    const font = getComputedStyle(document.body).fontFamily || "Segoe UI";
+    const first = this.columns()[0]?.key === "code";
+    let need = 0;
+    ctx.font = `12px ${font}`;
+    for (const a of s.activities) {
+      const indent = first ? ((a.wbs?.level ?? 0) + 1) * GRID_INDENT : 0;
+      need = Math.max(need, indent + ctx.measureText(a.code).width + 19);
+    }
+    ctx.font = `600 12px ${font}`;
+    for (const w of allWbs(s)) {
+      const indent = first ? w.level * GRID_INDENT : 0;
+      need = Math.max(need, indent + ctx.measureText(w.code).width + 17);
+    }
+    need = Math.ceil(need + 8 + 22); // cell padding, room for a comment badge
+    const current = this.prefs.widths.code ?? this.view.columns.get("code")?.width ?? 190;
+    if (need > current) this.fitWidths.code = Math.min(420, need);
+  }
+
   setGroupBy(label: string): void {
     this.prefs.groupBy = label;
     this.savePrefs();
@@ -974,7 +1007,7 @@ export class App {
       if (document.querySelector(".modal-back")) {
         // A dialog is open: don't open another one or act on the window behind it. Ctrl+O/S/E
         // are swallowed so the browser's own Open / Save / mail commands don't run either.
-        if ((ctrl && ["o", "s", "e", "m"].includes(k)) || e.key === "F1") e.preventDefault();
+        if ((ctrl && ["o", "s", "e", "m", "d"].includes(k)) || e.key === "F1") e.preventDefault();
         return;
       }
       if (e.key === "F1") {
@@ -994,6 +1027,9 @@ export class App {
       } else if (ctrl && k === "m" && FEATURES.comments && this.schedule && this.selected) {
         e.preventDefault();
         void addComment(this, this.selected);
+      } else if (ctrl && k === "d" && !e.shiftKey && !e.altKey && FEATURES.traceLogic && this.schedule) {
+        e.preventDefault(); // instead of the browser's Bookmark This Page
+        toggleTrace(this);
       } else if (ctrl && e.shiftKey && k === "f" && FEATURES.filters && this.schedule) {
         e.preventDefault();
         toggleFilters(this);
@@ -1066,6 +1102,7 @@ export class App {
   /** `alert` makes it red and bold, e.g. when a row is outside the filter. */
   setStatus(text: string, alert = false): void {
     this.status.textContent = text;
+    this.status.title = text;
     this.status.classList.toggle("alert", alert);
   }
 
