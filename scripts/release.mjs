@@ -3,6 +3,8 @@
 //
 //   npm run release -- --dry-run                 checks + tests + build only
 //   npm run release -- -m "v1.2.3: summary..."   commits pending changes with that message
+//   npm run release -- -m "v1.2.3: ..." -m "Body"  one paragraph per -m, like git commit
+//   npm run release -- -F msg.txt                commit message from a file
 //   npm run release                              when everything is already committed
 //
 // Prints a short summary; full test/build output only when a step fails.
@@ -15,9 +17,20 @@ import { join } from "node:path";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
-const mIndex = args.indexOf("-m");
-const message = mIndex >= 0 ? args[mIndex + 1] : null;
-if (mIndex >= 0 && !message) fail("-m needs a commit message.");
+// npm runs scripts through cmd.exe on Windows, which cuts an argument at its first
+// newline. So like `git commit`, each -m is one paragraph, or -F reads the whole message.
+const paragraphs = [];
+let messageFile = null;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] !== "-m" && args[i] !== "-F") continue;
+  const value = args[++i];
+  if (!value || value.startsWith("-")) fail(`${args[i - 1]} needs a ${args[i - 1] === "-m" ? "commit message" : "file"}.`);
+  if (args[i - 1] === "-m") paragraphs.push(value.trim());
+  else messageFile = value;
+}
+if (messageFile && paragraphs.length) fail("use -m or -F, not both.");
+if (messageFile && !existsSync(messageFile)) fail(`no such file: ${messageFile}`);
+const message = messageFile ? readFileSync(messageFile, "utf8").replace(/\r/g, "").trim() : paragraphs.join("\n\n") || null;
 
 /** Paths a release commit may contain. Everything else (e.g. *.xer, dist/) is refused. */
 const ALLOWED = [/^src\//, /^tests\/(?!.*\.xer$)/, /^tests\/fixtures\/sample\.xer$/, /^scripts\//, /^docs\//, /^(CHANGELOG|CLAUDE|README)\.md$/, /^package(-lock)?\.json$/, /^index\.html$/, /^\.claude\/launch\.json$/];
@@ -81,13 +94,17 @@ if (dryRun) {
   console.log(`release (dry run): ${tag} ok. ${passed} tests passed, ${asset} ${size} KB.`);
   for (const w of warnings) console.log(`Warning: ${w}`);
   console.log(changed.length ? `Would commit:\n  ${changed.join("\n  ")}` : "Nothing to commit.");
+  if (message) console.log(`With the message:\n  ${message.replace(/\n/g, "\n  ")}`);
   process.exit(0);
 }
 
 // 4. Commit and push.
 if (changed.length) {
   run("git", ["add", "--", ...changed]);
-  run("git", ["commit", "-q", "-m", message]);
+  // Through a file, so nothing on the way can cut the message short.
+  const msgFile = join(mkdtempSync(join(tmpdir(), "xer-release-")), "message.txt");
+  writeFileSync(msgFile, message + "\n");
+  run("git", ["commit", "-q", "-F", msgFile]);
 }
 run("git", ["push", "-q", "origin", "main"]);
 const commit = run("git", ["rev-parse", "--short", "HEAD"]);

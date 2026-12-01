@@ -28,7 +28,8 @@ WBS colours; don't copy its bugs, e.g. it shows planned dates, not current).
   refuses files outside the project's source and docs (never commits .xer), runs tests and
   build, commits, pushes, creates the GitHub release with the changelog notes and the asset,
   and prints one summary line. `--dry-run` does the checks, tests and build only. Without
-  `-m` it releases what is already committed.
+  `-m` it releases what is already committed. npm on Windows cuts an argument at its first
+  newline, so give one `-m` per paragraph (subject, body, Co-Authored-By) or `-F <file>`.
 - `npm test`: Vitest (parser/model). `tests/real-files.test.ts` also parses any
   `*.xer` in the project root and is skipped when there are none.
 - `npm run typecheck`
