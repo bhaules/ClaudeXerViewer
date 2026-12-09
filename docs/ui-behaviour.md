@@ -48,7 +48,8 @@ under the mouse on mousedown, or double-click stops working.
   `revealActivity` takes `bandOf`. Several codes nest: `groupByCode(s, types)` builds one band
   level per type (outermost first; band ids are the path of `type:value` parts, so they stay
   unique), `bandOf` is the innermost band. The View > Group By... dialog (`src/ui/group-dialog.ts`,
-  styled like Columns) lists the order indented by level, ending in "Activities"; the code header menu offers "Group by X" (just X) and "Then Group by X".
+  styled like Columns, resizable from its corner) lists the order indented by level (smaller
+  steps when there are many levels), ending in "Activities"; the code header menu offers "Group by X" (just X) and "Then Group by X".
   The choice is saved in prefs as a list of code type names (`groupBy`; a pre-0.12 string
   is read as a one-item list).
 
@@ -117,7 +118,7 @@ under the mouse on mousedown, or double-click stops working.
   `MenuBar.openAt`) has the quick filters (status, critical, milestones, with comments,
   Active Between... dialog, Look Ahead from the data date), Filter Row and Clear Filters.
   Toolbar: Compare with Baseline (pressed while one is loaded), Group By (opens the Group By
-  dialog), Trace Logic (`toggleTrace`: all logic both ways from the selected
+  dialog), Check for Updates Now (next to the User Guide button), Trace Logic (`toggleTrace`: all logic both ways from the selected
   activity, or clears the trace; also Ctrl+D, which replaces the browser's bookmark key).
 - Right-click popups (`popupMenu`) support submenus, like the menu bar. Grid and Gantt share
   `rowMenu` (index -1 = empty area); `ganttOptions` is shared with the View menu.

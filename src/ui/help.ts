@@ -24,7 +24,7 @@ const SECTIONS: Section[] = [
       <ul>
         <li><b>Open a schedule:</b> <b>File &gt; Open</b> (Ctrl+O), or drag a .xer onto the window.</li>
         <li><b>Right-click</b> a row, the Gantt or a column header for the commands you'll use most.</li>
-        <li>Hover a toolbar button to see what it does. Besides the menus' everyday commands it has Compare with Baseline, Group By, Columns and Trace Logic.</li>
+        <li>Hover a toolbar button to see what it does. Besides the menus' everyday commands it has Compare with Baseline, Group By, Columns, Trace Logic and Check for Updates.</li>
         <li>Your columns and settings are remembered in this browser.</li>
         <li>Refreshing the page closes an opened .xer, so the browser asks first.</li>
       </ul>`,

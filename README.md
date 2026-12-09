@@ -68,7 +68,7 @@ in the same browser.
 ## Using it
 
 - **Toolbar**: the everyday commands as buttons under the menus (Open, Save, Export
-  to Excel, Compare with Baseline, Expand/Collapse All, Group By, Columns, Find, the Filter menu,
+  to Excel, Compare with Baseline, Expand/Collapse All, Group By, Columns, Find, the Filter menu, Check for Updates,
   Trace Logic, Gantt and zoom, Add Comment, Help).
   Hover one for its shortcut. **View > Toolbar** hides it.
 - **Right-click** the grid or Gantt for comments, copy, Trace Logic, Expand / Collapse

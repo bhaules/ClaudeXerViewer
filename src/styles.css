@@ -530,8 +530,16 @@ body.stretching, body.stretching * { cursor: ew-resize !important; }
 .wn { max-height: 60vh; overflow: auto; padding: 4px 16px 12px; }
 
 /* Group By dialog: the order list is indented level by level, like the bands. */
-.gb-modal { width: 560px; }
-.gb-modal .cl-body { height: min(320px, calc(100vh - 140px)); }
+/* Resizable from the bottom-right corner; the lists grow with it. */
+.gb-modal {
+  width: 560px; height: min(400px, calc(100vh - 32px));
+  min-width: 420px; min-height: 260px; max-height: calc(100vh - 32px);
+  display: flex; flex-direction: column; resize: both; overflow: hidden;
+}
+.gb-modal .cl-body { flex: 1; height: auto; min-height: 0; }
+.gb-order { overflow-x: hidden; }
+.gb-order .gb-num { flex: none; }
+.gb-order .gb-name { overflow: hidden; text-overflow: ellipsis; }
 .gb-order .gb-level { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .gb-num {
   display: inline-block; min-width: 16px; padding: 0 3px; border-radius: 3px;

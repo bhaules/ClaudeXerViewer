@@ -80,12 +80,14 @@ export function openGroupDialog(opts: GroupDialogOptions): void {
     const left = opts.available.filter((l) => !chosen.includes(l));
     availList.innerHTML = left.map((l) => item("a", l)).join("") || `<div class="cl-empty">All codes are in use</div>`;
     // Each level sits one step further in, ending with the activities, like the bands.
-    const pad = (n: number) => ` style="padding-left:${8 + n * 18}px"`;
+    // Many levels get smaller steps so the names still fit.
+    const step = Math.max(6, Math.min(18, Math.floor(160 / Math.max(1, chosen.length))));
+    const pad = (n: number) => ` style="padding-left:${8 + n * step}px"`;
     chosenList.innerHTML = chosen.length
       ? chosen
           .map((l, i) => {
             const on = sel?.list === "c" && sel.label === l ? " sel" : "";
-            return `<div class="cl-item gb-level${on}" data-k="${esc(l)}"${pad(i)}><span class="gb-num">${i + 1}</span>${esc(l)}</div>`;
+            return `<div class="cl-item gb-level${on}" data-k="${esc(l)}" title="${i + 1}. ${esc(l)}"${pad(i)}><span class="gb-num">${i + 1}</span><span class="gb-name">${esc(l)}</span></div>`;
           })
           .join("") + `<div class="gb-acts"${pad(chosen.length)}>Activities</div>`
       : `<div class="gb-acts"${pad(0)}>WBS (no codes chosen)</div><div class="gb-acts"${pad(1)}>Activities</div>`;

@@ -3,6 +3,20 @@
 All notable changes to XER Viewer. Each version is a GitHub release with the viewer
 attached as `xer-viewer-v<version>.html` (`xer-viewer.html` before 0.6.0).
 
+## 0.12.2 (2026-12-09)
+
+### Added
+- **Check for Updates on the toolbar.** A button next to User Guide asks GitHub for a
+  newer version straight away, the same as Help > Check for Updates Now.
+
+### Changed
+- **The Group By window can be resized.** Drag its bottom-right corner to make it bigger;
+  both lists grow with it.
+
+### Fixed
+- **Deep groupings stay readable.** With many codes in Group By, each level indents
+  less so every name still shows; long names end in "…" and show in full on hover.
+
 ## 0.12.1 (2026-12-09)
 
 ### Changed

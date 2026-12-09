@@ -324,7 +324,9 @@ export function toolItems(app: App): ToolItem[] {
       action: () => void addComment(app, app.selected),
     });
   }
-  items.push("-", { icon: "help", title: "User Guide (F1)", action: () => showUserGuide() });
+  items.push("-");
+  if (FEATURES.updateCheck) items.push({ icon: "update", title: "Check for Updates Now", action: () => void checkForUpdateNow() });
+  items.push({ icon: "help", title: "User Guide (F1)", action: () => showUserGuide() });
   return items;
 }
 

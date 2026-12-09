@@ -27,6 +27,8 @@ const ICONS = {
   groupBy: `<path d="M1.5 3h13M1.5 9.5h13" stroke="#4a78b8" stroke-width="2.4"/><path d="M4.5 6h9M4.5 12.5h9"/>`,
   // Predecessor, selected activity (amber) and successor, linked.
   trace: `<rect x="1.5" y="1.5" width="5" height="3"/><rect x="5.5" y="6.5" width="5" height="3" fill="#f5c542" stroke="#a87a00"/><rect x="9.5" y="11.5" width="5" height="3"/><path d="M4 4.5V8h1.5M10.5 8H12v3.5"/>`,
+  // A circular arrow round a downward arrow: fetch the newer version.
+  update: `<path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.2 1.5v3h-3"/><path d="M8 5v5.5M5.8 8.5L8 10.7l2.2-2.2" stroke="#217346"/>`,
   expand: `<rect x="2.5" y="2.5" width="11" height="11"/><path d="M5 8h6M8 5v6"/>`,
   collapse: `<rect x="2.5" y="2.5" width="11" height="11"/><path d="M5 8h6"/>`,
   find: `<circle cx="6.5" cy="6.5" r="4"/><path d="M9.5 9.5l4.5 4.5"/>`,
