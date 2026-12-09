@@ -3,6 +3,16 @@
 All notable changes to XER Viewer. Each version is a GitHub release with the viewer
 attached as `xer-viewer-v<version>.html` (`xer-viewer.html` before 0.6.0).
 
+## 0.12.0 (2026-12-09)
+
+### Added
+- **Group by several activity codes.** View > Group By now nests bands: tick a second
+  code to show its bands inside the first (e.g. Discipline, then Phase), and untick a code
+  to remove that level. Each level rolls up dates, float and units.
+- **Then Group By from a code column.** Right-clicking a code column's header offers
+  "Then Group by" to add that code as the next level, and "Remove from Group By" to take
+  it out.
+
 ## 0.11.0 (2026-12-01)
 
 ### Added

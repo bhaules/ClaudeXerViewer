@@ -45,7 +45,12 @@ under the mouse on mousedown, or double-click stops working.
   with `group` set (not real WBS: no comments on them, `a.wbs` stays the real WBS);
   `shownSchedule` swaps them in as `roots`, so rows, rollups, Gantt, copy and Excel work
   unchanged. App code that shows or expands bands uses `app.shown()`, and
-  `revealActivity` takes `bandOf`. The choice is saved in prefs by code type name (`groupBy`).
+  `revealActivity` takes `bandOf`. Several codes nest: `groupByCode(s, types)` builds one band
+  level per type (outermost first; band ids are the path of `type:value` parts, so they stay
+  unique), `bandOf` is the innermost band. Ticking a code in the menu appends it, unticking
+  removes it; the code header menu offers "Group by X" (just X) and "Then Group by X".
+  The choice is saved in prefs as a list of code type names (`groupBy`; a pre-0.12 string
+  is read as a one-item list).
 
 ## Activity Details
 - `src/ui/details.ts`: General, Relationships, Resources, Codes, UDFs, Notebook, Steps.

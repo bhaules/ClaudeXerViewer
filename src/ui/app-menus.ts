@@ -230,16 +230,23 @@ export function ganttOptions(app: App): MenuItem[] {
   return items;
 }
 
-/** View > Group By: WBS, or one of the schedule's activity code types. */
+/**
+ * View > Group By: WBS, or the schedule's activity code types. Ticking a code adds it as
+ * the next (inner) level; unticking removes it. A ticked code shows its level.
+ */
 function groupByItems(app: App): MenuItem[] {
+  const on = () => app.grouping?.types.map((t) => t.label) ?? [];
   return [
-    { label: "WBS", checked: () => !app.grouping, action: () => app.setGroupBy("") },
+    { label: "WBS", checked: () => !app.grouping, action: () => app.setGroupBy([]) },
     ...(app.schedule?.codeTypes.length ? ["-" as const] : []),
-    ...(app.schedule?.codeTypes ?? []).map((t) => ({
-      label: t.label,
-      checked: () => app.grouping?.type === t,
-      action: () => app.setGroupBy(t.label),
-    })),
+    ...(app.schedule?.codeTypes ?? []).map((t) => {
+      const i = on().indexOf(t.label);
+      return {
+        label: i >= 0 && on().length > 1 ? `${t.label} (level ${i + 1})` : t.label,
+        checked: () => i >= 0,
+        action: () => app.setGroupBy(i >= 0 ? on().filter((l) => l !== t.label) : [...on(), t.label]),
+      };
+    }),
   ];
 }
 
@@ -423,13 +430,16 @@ export function headerMenu(app: App, key: string | null, x: number, y: number, c
     }
     const codeType = FEATURES.groupBy ? app.codeTypeOfColumn(key) : undefined;
     if (codeType) {
-      const on = app.grouping?.type === codeType;
-      items.push(
-        on
-          ? { label: "Group by WBS", action: () => app.setGroupBy("") }
-          : { label: `Group by ${codeType.label}`, action: () => app.setGroupBy(codeType.label) },
-        "-",
-      );
+      const labels = app.grouping?.types.map((t) => t.label) ?? [];
+      const l = codeType.label;
+      if (labels.includes(l)) {
+        const rest = labels.filter((x) => x !== l);
+        items.push({ label: rest.length ? `Remove ${l} from Group By` : "Group by WBS", action: () => app.setGroupBy(rest) });
+      } else {
+        items.push({ label: `Group by ${l}`, action: () => app.setGroupBy([l]) });
+        if (labels.length) items.push({ label: `Then Group by ${l}`, action: () => app.setGroupBy([...labels, l]) });
+      }
+      items.push("-");
     }
     const shown = app.columns().map((c) => c.key);
     items.push({

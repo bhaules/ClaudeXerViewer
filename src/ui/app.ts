@@ -10,7 +10,7 @@ import { extractCommentsFromHtml, liveComments, type ReviewComment } from "../xe
 import { formatDate, isMilestone } from "../xer/format";
 import { emptyFilter, type CompiledFilter, type FilterState } from "../xer/filter";
 import { type Activity, type Relationship, type Schedule, type Wbs } from "../xer/model";
-import { groupByCode, shownSchedule, type Grouping } from "../xer/group";
+import { groupByCode, groupingLabel, shownSchedule, type Grouping } from "../xer/group";
 import { XerParseError } from "../xer/parse";
 import {
   activitiesInDisplayOrder,
@@ -796,8 +796,8 @@ export class App {
 
   /** The Group By bands for the saved choice, or null (WBS) when this file lacks that code. */
   makeGrouping(s: Schedule): Grouping | null {
-    const t = this.prefs.groupBy ? s.codeTypes.find((c) => c.label === this.prefs.groupBy) : undefined;
-    return t ? groupByCode(s, t) : null;
+    const types = this.prefs.groupBy.flatMap((l) => s.codeTypes.find((c) => c.label === l) ?? []);
+    return types.length ? groupByCode(s, types) : null;
   }
 
   /** The activity code type a code column shows, if `key` is one. */
@@ -806,7 +806,6 @@ export class App {
     return m ? this.schedule?.codeTypes.find((t) => t.label === m[1]) : undefined;
   }
 
-  /** View > Group By: "" for WBS, or an activity code type's name. Opens every band. */
   /**
    * Widens Activity ID (never narrows it) so the longest ID shows in full at its WBS depth,
    * up to 420 px. Not saved; dragging the column takes over.
@@ -833,15 +832,16 @@ export class App {
     if (need > current) this.fitWidths.code = Math.min(420, need);
   }
 
-  setGroupBy(label: string): void {
-    this.prefs.groupBy = label;
+  /** View > Group By: activity code type names, outermost first ([] for WBS). Opens every band. */
+  setGroupBy(labels: string[]): void {
+    this.prefs.groupBy = labels;
     this.savePrefs();
     if (!this.schedule) return;
     this.grouping = this.makeGrouping(this.schedule);
     if (this.selected && !isActivity(this.selected)) this.selected = null;
     this.view.expanded = expandedAll(this.shown());
     applyFilter(this, true);
-    this.setStatus(this.grouping ? `Grouped by ${this.grouping.type.label}.` : "Grouped by WBS.");
+    this.setStatus(this.grouping ? `Grouped by ${groupingLabel(this.grouping)}.` : "Grouped by WBS.");
   }
 
   /** Selects a WBS band, expanding its parents. */
@@ -852,7 +852,7 @@ export class App {
     if (i === undefined) {
       this.setStatus(
         this.grouping
-          ? `WBS ${w.fullCode} isn't shown while grouped by ${this.grouping.type.label} (View > Group By > WBS).`
+          ? `WBS ${w.fullCode} isn't shown while grouped by ${groupingLabel(this.grouping)} (View > Group By > WBS).`
           : `WBS ${w.fullCode} is hidden by the current filter.`,
         true,
       );

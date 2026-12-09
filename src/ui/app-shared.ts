@@ -38,7 +38,8 @@ export interface Prefs {
   /** Name shown on review comments made in this browser. */
   reviewer: string;
   /** View > Group By: an activity code type's name, or "" for WBS. */
-  groupBy: string;
+  /** View > Group By: code type names, outermost first; empty for WBS. */
+  groupBy: string[];
 }
 
 export type BottomTab = "details" | "resources" | "spreadsheet" | "comments" | "changes" | "check";
@@ -77,7 +78,7 @@ export const DEFAULT_PREFS: Prefs = {
   spreadsheet: DEFAULT_SPREADSHEET,
   histogram: DEFAULT_HISTOGRAM,
   reviewer: "",
-  groupBy: "",
+  groupBy: [],
 };
 
 export function loadPrefs(): Prefs {
@@ -91,6 +92,9 @@ export function loadPrefs(): Prefs {
     if ((prefs.bottomTab as string) === "relationships") prefs.bottomTab = "details";
     // UDF and activity code columns depend on the file; keep them for files that have them.
     prefs.columns = prefs.columns.filter((k) => COLUMN_BY_KEY.has(k) || /^(udf|code|codedesc):/.test(k));
+    // Before 0.12 Group By took one code (a string).
+    const g: unknown = prefs.groupBy;
+    prefs.groupBy = typeof g === "string" ? (g ? [g] : []) : Array.isArray(g) ? g.filter((x) => typeof x === "string") : [];
     if (prefs.columns.length === 0) prefs.columns = DEFAULT_PREFS.columns;
     return prefs;
   } catch {

@@ -76,8 +76,9 @@ in the same browser.
 - **WBS**: a schedule opens fully expanded. Double-click a band or click its arrow to expand/collapse.
   **View > Expand All / Collapse All / Expand To > Level n**.
 - **Group By**: **View > Group By** shows bands by an activity code instead of WBS (or
-  right-click a code column's header), like P6's Group and Sort. Bands roll up dates,
-  float and units; activities without a value go in a "No <code>" band at the end.
+  right-click a code column's header), like P6's Group and Sort. Tick more codes to nest
+  them (e.g. Discipline, then Phase inside each Discipline). Bands roll up dates, float
+  and units; activities without a value go in a "No <code>" band at the end.
 - **Columns**: drag a header to move its column, or its edge to resize. Click a header to sort activities
   within each WBS (click again for descending, a third time to reset).
   Right-click a header to sort, filter or hide that column.
