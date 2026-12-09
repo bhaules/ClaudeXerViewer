@@ -110,7 +110,7 @@ export function viewMenu(app: App): MenuItem[] {
     },
   );
   if (FEATURES.groupBy) {
-    items.push({ label: "Group By", enabled: loaded, items: () => groupByItems(app) });
+    items.push({ label: "Group By...", enabled: loaded, action: () => app.openGroupDialog() });
   }
   if (FEATURES.calendars) items.push({ label: "Calendars...", enabled: loaded, action: () => app.openCalendars() });
   items.push(
@@ -230,26 +230,6 @@ export function ganttOptions(app: App): MenuItem[] {
   return items;
 }
 
-/**
- * View > Group By: WBS, or the schedule's activity code types. Ticking a code adds it as
- * the next (inner) level; unticking removes it. A ticked code shows its level.
- */
-function groupByItems(app: App): MenuItem[] {
-  const on = () => app.grouping?.types.map((t) => t.label) ?? [];
-  return [
-    { label: "WBS", checked: () => !app.grouping, action: () => app.setGroupBy([]) },
-    ...(app.schedule?.codeTypes.length ? ["-" as const] : []),
-    ...(app.schedule?.codeTypes ?? []).map((t) => {
-      const i = on().indexOf(t.label);
-      return {
-        label: i >= 0 && on().length > 1 ? `${t.label} (level ${i + 1})` : t.label,
-        checked: () => i >= 0,
-        action: () => app.setGroupBy(i >= 0 ? on().filter((l) => l !== t.label) : [...on(), t.label]),
-      };
-    }),
-  ];
-}
-
 /** The toolbar's buttons: the commands people reach for most, in menu order. */
 export function toolItems(app: App): ToolItem[] {
   const loaded = () => app.schedule !== null;
@@ -278,13 +258,10 @@ export function toolItems(app: App): ToolItem[] {
   if (FEATURES.groupBy) {
     items.push({
       icon: "groupBy",
-      title: "Group By",
+      title: "Group By...",
       enabled: loaded,
       pressed: () => app.grouping !== null,
-      action: (b) => {
-        const r = b.getBoundingClientRect();
-        popupMenu(groupByItems(app), r.left, r.bottom);
-      },
+      action: () => app.openGroupDialog(),
     });
   }
   if (FEATURES.columnChooser) {

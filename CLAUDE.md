@@ -61,7 +61,7 @@ WBS colours; don't copy its bugs, e.g. it shows planned dates, not current).
   `app-baseline.ts`, `app-shared.ts` (Prefs, defaults, small helpers).
 - Other `src/ui/`: `grid.ts` (virtualized tree grid), `gantt.ts` (canvas), `relations.ts`,
   `search.ts`, `menu.ts`, `toolbar.ts` (call `refresh()` when a button's state changes),
-  `columns-dialog.ts`, `column-filter.ts`, `filter-menu.ts`, `dom.ts`, `theme.ts`, `help.ts`
+  `columns-dialog.ts`, `group-dialog.ts`, `column-filter.ts`, `filter-menu.ts`, `dom.ts`, `theme.ts`, `help.ts`
   (User Guide, shortcuts, About), `details.ts`, `resources.ts`, `spreadsheet.ts`,
   `changes.ts`, `health.ts`, `comments.ts`, `calendars.ts`, `table-select.ts`, `update.ts`.
 - `src/embed.ts`: Save Viewer with Schedule (gzip + base64 into the page captured at

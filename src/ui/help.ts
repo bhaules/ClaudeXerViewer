@@ -38,7 +38,7 @@ const SECTIONS: Section[] = [
         <li>Dates: <b>A</b> = actual, <b>*</b> = constrained. The selected row is amber.</li>
         <li>WBS bands show their summary dates, lowest float and totals.</li>
         <li><b>View &gt; Columns...</b> picks the columns, including activity codes, UDFs and baseline columns.</li>
-        <li><b>View &gt; Group By</b> shows bands by an activity code (e.g. Discipline) instead of WBS. Tick a second code to nest its bands inside the first (e.g. Discipline, then Phase); untick to remove it. Or right-click a code column's header.</li>
+        <li><b>View &gt; Group By...</b> shows bands by activity codes instead of WBS. Move codes from the left to the right; the list on the right is indented like the bands, so the top code is the outer band (e.g. Discipline, then Phase inside it). ▲ / ▼ change the order. Or right-click a code column's header.</li>
         <li>Drag a header to move a column; drag its edge to resize it.</li>
         <li>Click a header to sort (within each WBS). Click again for descending, a third time to reset.</li>
         <li><b>View &gt; Duration Unit</b> shows hours, days, weeks or months.</li>

@@ -3,6 +3,14 @@
 All notable changes to XER Viewer. Each version is a GitHub release with the viewer
 attached as `xer-viewer-v<version>.html` (`xer-viewer.html` before 0.6.0).
 
+## 0.12.1 (2026-12-09)
+
+### Changed
+- **Group By has its own dialog.** View > Group By... (and the toolbar button) opens a
+  dialog like Columns: activity codes on the left, the grouping order on the right. The
+  order is numbered and indented the way the bands nest, so the outer band is clear;
+  ▲ / ▼ change it and Group by WBS clears it.
+
 ## 0.12.0 (2026-12-09)
 
 ### Added

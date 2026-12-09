@@ -24,6 +24,7 @@ import {
 } from "../xer/rows";
 import { el, esc, modal, splitter } from "./dom";
 import { openColumnsDialog } from "./columns-dialog";
+import { openGroupDialog } from "./group-dialog";
 import { Gantt } from "./gantt";
 import { Grid, INDENT as GRID_INDENT } from "./grid";
 import { CommentsPanel } from "./comments";
@@ -737,6 +738,16 @@ export class App {
   }
 
   // ---------- Columns ----------
+
+  /** View > Group By...: pick activity codes and their nesting order. */
+  openGroupDialog(): void {
+    if (!FEATURES.groupBy || !this.schedule) return;
+    openGroupDialog({
+      available: this.schedule.codeTypes.map((t) => t.label),
+      selected: this.grouping?.types.map((t) => t.label) ?? [],
+      onApply: (labels) => this.setGroupBy(labels),
+    });
+  }
 
   openColumnsDialog(): void {
     if (!FEATURES.columnChooser) return;
